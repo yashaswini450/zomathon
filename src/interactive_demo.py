@@ -96,7 +96,8 @@ def get_prediction(model, prep, user_row, item_row, cart_items, context, embeddi
     
     # Tensors
     t_sparse = torch.LongTensor([x_sparse]).to(DEVICE)
-    t_dense = torch.FloatTensor([x_dense]).to(DEVICE)
+    # t_dense = torch.FloatTensor([x_dense]).to(DEVICE)
+    t_dense = torch.tensor(np.array([x_dense]), dtype=torch.float32).to(DEVICE)
     t_semantic = torch.FloatTensor([x_semantic]).to(DEVICE)
     
     with torch.no_grad():
@@ -137,34 +138,150 @@ def main():
         if change_diet.lower() != 'n':
             user_row['dietary_pref'] = change_diet
 
+        # print("\nSTEP 2: Setup Cart Context")
+        # rest_id = df_rests.sample(1).iloc[0]['restaurant_id']
+        # rest_name = df_rests[df_rests['restaurant_id'] == rest_id].iloc[0]['name']
+        # print(f"Restaurant: {rest_name}")
+        
+        # # rest_menu = df_menu[df_menu['restaurant_id'] == rest_id]
+        # # mains = rest_menu[rest_menu['category'] == 'main']
+        # rest_menu = df_menu[df_menu['restaurant_id'] == rest_id]
+        
+        # # --- FIX: Filter the menu by the user's chosen diet first ---
+        # user_diet = str(user_row['dietary_pref'])
+        # if user_diet == "Vegan":
+        #     rest_menu = rest_menu[rest_menu['dietary_tags'].str.contains("Vegan", na=False)]
+        # elif user_diet == "Vegetarian":
+        #     rest_menu = rest_menu[rest_menu['is_veg'] == True]
+        
+        # if rest_menu.empty:
+        #     print(f"⚠️ This restaurant has no {user_diet} options. Try another!")
+        #     continue
+            
+        # mains = rest_menu[rest_menu['category'] == 'main']
+        
+        # if mains.empty: mains = rest_menu
+        
+        # cart_item = mains.sample(1).iloc[0]
+        # print(f"Item already in cart: {cart_item['item_name']} (₹{cart_item['price']})")
+        # cart_df = pd.DataFrame([cart_item])
+
+
+        # print("\nSTEP 2: Setup Cart Context")
+        # rest_id = df_rests.sample(1).iloc[0]['restaurant_id']
+        # rest_name = df_rests[df_rests['restaurant_id'] == rest_id].iloc[0]['name']
+        # print(f"Restaurant: {rest_name}")
+        
+        # # Filter menu by user's chosen diet immediately
+        # user_diet = str(user_row['dietary_pref'])
+        # rest_menu = df_menu[df_menu['restaurant_id'] == rest_id]
+        
+        # if user_diet == "Vegan":
+        #     rest_menu = rest_menu[rest_menu['dietary_tags'].str.contains("Vegan", na=False)]
+        # elif user_diet == "Vegetarian":
+        #     rest_menu = rest_menu[rest_menu['is_veg'] == True]
+
+        # if rest_menu.empty:
+        #     print(f"⚠️ This restaurant has no {user_diet} options. Try another!")
+        #     continue
+
+        # # Display menu so you can pick
+        # print("\n--- Available Menu ---")
+        # for _, row in rest_menu.iterrows():
+        #     print(f"ID: {row['item_id']} | {row['item_name']} (₹{row['price']})")
+        
+        # selected_id = int(input("\nEnter Item ID to add to cart: "))
+        # cart_item = rest_menu[rest_menu['item_id'] == selected_id].iloc[0]
+        
+        # print(f"\n✅ Added to cart: {cart_item['item_name']}")
+        # cart_df = pd.DataFrame([cart_item])
+        
+        # print("\nSTEP 3: Select Contextual Signals")
+        # weather = input("Weather (Clear/Rainy/Hot) [Clear]: ") or "Clear"
+        # occasion = input("Occasion (None/Match Day/Festival) [None]: ") or "None"
+        # meal_type = input("Meal Type (lunch/dinner/snack) [dinner]: ") or "dinner"
+        
+        # context = (weather, occasion, meal_type, 20, 5) # hour=20, day=5 (Sat)
+
         print("\nSTEP 2: Setup Cart Context")
         rest_id = df_rests.sample(1).iloc[0]['restaurant_id']
         rest_name = df_rests[df_rests['restaurant_id'] == rest_id].iloc[0]['name']
         print(f"Restaurant: {rest_name}")
         
+        user_diet = str(user_row['dietary_pref'])
         rest_menu = df_menu[df_menu['restaurant_id'] == rest_id]
-        mains = rest_menu[rest_menu['category'] == 'main']
-        if mains.empty: mains = rest_menu
         
-        cart_item = mains.sample(1).iloc[0]
-        print(f"Item already in cart: {cart_item['item_name']} (₹{cart_item['price']})")
-        cart_df = pd.DataFrame([cart_item])
-        
+        # Initial Filter
+        if user_diet == "Vegan":
+            rest_menu = rest_menu[rest_menu['dietary_tags'].str.contains("Vegan", na=False)]
+        elif user_diet == "Vegetarian":
+            rest_menu = rest_menu[rest_menu['is_veg'] == True]
+
+        if rest_menu.empty:
+            print(f"⚠️ This restaurant has no {user_diet} options. Try another!")
+            continue
+
+        cart_list = []
+        while True:
+            print("\n--- Available Menu ---")
+            # Only show items NOT already in cart
+            available_items = rest_menu[~rest_menu['item_id'].isin([i['item_id'] for i in cart_list])]
+            for _, row in available_items.iterrows():
+                print(f"ID: {row['item_id']} | {row['item_name']} (₹{row['price']})")
+            
+            choice = input("\nEnter Item ID to add to cart (or 'done' to see recommendations): ")
+            if choice.lower() == 'done':
+                if not cart_list:
+                    print("Cart is empty! Add at least one item.")
+                    continue
+                break
+            
+            try:
+                sel_id = int(choice)
+                item_to_add = rest_menu[rest_menu['item_id'] == sel_id].iloc[0]
+                cart_list.append(item_to_add)
+                print(f"✅ Added: {item_to_add['item_name']}")
+            except:
+                print("Invalid ID. Please try again.")
+
+        cart_df = pd.DataFrame(cart_list)
+
         print("\nSTEP 3: Select Contextual Signals")
         weather = input("Weather (Clear/Rainy/Hot) [Clear]: ") or "Clear"
         occasion = input("Occasion (None/Match Day/Festival) [None]: ") or "None"
         meal_type = input("Meal Type (lunch/dinner/snack) [dinner]: ") or "dinner"
         
-        context = (weather, occasion, meal_type, 20, 5) # hour=20, day=5 (Sat)
+        context = (weather, occasion, meal_type, 20, 5)
         
         print("\n" + "=" * 60)
         print(f"🔍 SCANNING {rest_name} MENU FOR ADD-ONS...")
         print("=" * 60)
         
         # Score all other items in the menu
-        candidates = rest_menu[rest_menu['item_id'] != cart_item['item_id']]
+        # candidates = rest_menu[rest_menu['item_id'] != cart_item['item_id']]
+        # results = []
+        # for _, item in candidates.iterrows():
+        #     prob, m_cat = get_prediction(model, prep, user_row, item, cart_df, context, embedding_data, id_to_name)
+        #     results.append((item, prob, m_cat))
+        # Score all other items in the menu
+        # candidates = rest_menu[rest_menu['item_id'] != cart_item['item_id']]
+        # Exclude all items that are currently in the cart from the recommendation candidates
+        candidates = rest_menu[~rest_menu['item_id'].isin(cart_df['item_id'])]
         results = []
+        
+        user_diet = str(user_row['dietary_pref']) # Get current preference
+        
         for _, item in candidates.iterrows():
+            # --- ADD HARD FILTER HERE ---
+            item_tags = str(item.get('dietary_tags', 'None'))
+            
+            if user_diet == "Vegan" and "Vegan" not in item_tags:
+                continue # Model never sees this item
+                
+            if user_diet == "Vegetarian" and not item.get('is_veg', True):
+                continue
+            # ----------------------------
+
             prob, m_cat = get_prediction(model, prep, user_row, item, cart_df, context, embedding_data, id_to_name)
             results.append((item, prob, m_cat))
             

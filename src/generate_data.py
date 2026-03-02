@@ -852,11 +852,24 @@ def generate_interactions_chunk(orders_chunk, menu_by_rest, user_data, category_
             elif persona == "Health Conscious" and "Gluten-Free" in item_diet_tags: logit += 0.7
             elif persona == "Family Orderer" and order["item_count"] > 2: logit += 0.4
             
-            # Feature 5: Dietary fit
+            # # Feature 5: Dietary fit
+            # if user_diet != "None" and user_diet != "nan":
+            #     if user_diet in item_diet_tags: logit += 0.8
+            #     elif user_diet == "Vegetarian" and item["is_veg"]: logit += 0.5
+            #     elif user_diet == "Vegan" and "Vegan" not in item_diet_tags: logit -= 2.0
+            # Feature 5: Dietary fit (HARD FILTER)
             if user_diet != "None" and user_diet != "nan":
-                if user_diet in item_diet_tags: logit += 0.8
-                elif user_diet == "Vegetarian" and item["is_veg"]: logit += 0.5
-                elif user_diet == "Vegan" and "Vegan" not in item_diet_tags: logit -= 2.0
+                # If the user is Vegan and the item is NOT tagged Vegan, SKIP IT
+                if user_diet == "Vegan" and "Vegan" not in item_diet_tags:
+                    continue 
+                
+                # If the user is Vegetarian and the item is NOT Veg, SKIP IT
+                if user_diet == "Vegetarian" and not item["is_veg"]:
+                    continue
+                    
+                # Boost the score for items that explicitly match the diet
+                if user_diet in item_diet_tags:
+                    logit += 1.2
             
             # Feature 6: Contextual signals
             weather = order.get("weather", "Clear")

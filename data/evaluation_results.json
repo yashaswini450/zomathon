@@ -1,0 +1,15 @@
+{
+  "model": "DeepFM V3",
+  "dataset": "V3 Realistic (500K orders, 1.57M interactions)",
+  "auc": 0.7515,
+  "log_loss": 0.5441,
+  "precision_0.5": 0.5629,
+  "recall_0.5": 0.4592,
+  "f1_0.5": 0.5058,
+  "precision_at_3": 0.319,
+  "precision_at_5": 0.3188,
+  "recall_at_5": 0.3678,
+  "recall_at_10": 0.3678,
+  "ndcg_at_5": 0.3584,
+  "ndcg_at_10": 0.3584
+}

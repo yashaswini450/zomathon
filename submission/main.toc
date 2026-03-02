@@ -1,0 +1,26 @@
+\contentsline {section}{\numberline {1}Data Preparation \& Feature Engineering}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Synthetic Data Generation}{3}{subsection.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.1}Realism Signals Built into Data}{3}{subsubsection.1.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.2}V2 Enrichment: Personas \& Context}{3}{subsubsection.1.1.2}%
+\contentsline {subsection}{\numberline {1.2}Feature Engineering}{3}{subsection.1.2}%
+\contentsline {section}{\numberline {2}Ideation \& Problem Formulation}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Problem Framing}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Why Pointwise Classification?}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Sequential Cart Logic}{4}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Model Architecture \& AI Edge}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Architecture: DeepFM (Deep Factorization Machine)}{4}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}DeepFM Components}{5}{subsubsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.2}AI Edge: Semantic Embeddings}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Explainable AI (XAI)}{5}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Evaluation Results}{5}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Training Setup}{5}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Metrics}{6}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Error Analysis}{6}{subsection.4.3}%
+\contentsline {section}{\numberline {5}System Design \& Production Readiness}{6}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Three-Stage Pipeline}{6}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Scalability}{6}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Business Impact \& A/B Testing}{6}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Projected Impact}{7}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}A/B Testing Plan}{7}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Phased Rollout}{7}{subsection.6.3}%
+\contentsline {section}{\numberline {7}References \& Links}{7}{section.7}%
